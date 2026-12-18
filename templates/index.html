@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DelVault - Portal Arsip & Dokumen Akademik Mahasiswa</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --surface: #ffffff;
+            --border: #dfe4ea;
+            --text: #1e293b;
+            --muted: #64748b;
+            --primary: #1d4ed8;
+            --primary-hover: #1e40af;
+            --accent: #0f766e;
+            --danger: #b91c1c;
+            --danger-bg: #fef2f2;
+            --success: #15803d;
+            --success-bg: #f0fdf4;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 1.5rem;
+        }
+
+        .header-inner {
+            max-width: 960px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .brand span {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .user-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background-color: #e0e7ff;
+            color: var(--primary);
+            text-transform: uppercase;
+        }
+
+        main {
+            max-width: 960px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+        }
+
+        .login-wrapper {
+            max-width: 420px;
+            margin: 3rem auto;
+        }
+
+        h2 {
+            font-size: 1.15rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            color: var(--text);
+            background-color: #fff;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            padding: 0.6rem 1rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background-color 0.15s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+
+        .btn-small {
+            padding: 0.4rem 0.75rem;
+            font-size: 0.82rem;
+        }
+
+        .alert {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-error {
+            background-color: var(--danger-bg);
+            color: var(--danger);
+            border: 1px solid #fecaca;
+        }
+
+        .alert-success {
+            background-color: var(--success-bg);
+            color: var(--success);
+            border: 1px solid #bbf7d0;
+        }
+
+        .doc-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .doc-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.9rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background-color: #f8fafc;
+        }
+
+        .doc-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .doc-meta {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .doc-detail-box {
+            margin-top: 1.25rem;
+            padding: 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: #f8fafc;
+            display: none;
+        }
+
+        .doc-detail-box.show {
+            display: block;
+        }
+
+        .doc-detail-box h3 {
+            font-size: 1rem;
+            margin-bottom: 0.4rem;
+            color: var(--accent);
+        }
+
+        .doc-content {
+            margin-top: 0.5rem;
+            padding: 0.75rem;
+            background-color: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.88rem;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <h1>DelVault</h1>
+                <span>Portal Arsip &amp; Dokumen Akademik Mahasiswa</span>
+            </div>
+            <div id="userBar" class="user-bar hidden">
+                <span id="headerUsername"></span>
+                <span id="headerRole" class="badge"></span>
+                <button id="logoutBtn" type="button" class="btn-secondary btn-small">Keluar</button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="loginSection" class="login-wrapper">
+            <div class="card">
+                <h2>Masuk ke DelVault</h2>
+                <p class="subtitle">Gunakan akun mahasiswa atau staf untuk mengakses arsip dokumen akademik.</p>
+                <div id="loginAlert" class="alert alert-error"></div>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="usernameInput">Username</label>
+                        <input id="usernameInput" name="username" type="text" autocomplete="username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="passwordInput">Password</label>
+                        <input id="passwordInput" name="password" type="password" autocomplete="current-password" required>
+                    </div>
+                    <button type="submit" class="btn-primary" style="width: 100%;">Masuk</button>
+                </form>
+            </div>
+        </section>
+
+        <section id="dashboardSection" class="hidden">
+            <div class="grid">
+                <div class="card">
+                    <h2>Dokumen Akademik Saya</h2>
+                    <p class="subtitle">Daftar arsip dokumen yang terdaftar pada akun Anda.</p>
+                    <div id="docAlert" class="alert alert-error"></div>
+                    <ul id="docList" class="doc-list"></ul>
+
+                    <div id="docDetailBox" class="doc-detail-box">
+                        <h3 id="detailTitle"></h3>
+                        <div id="detailMeta" class="doc-meta"></div>
+                        <pre id="detailContent" class="doc-content"></pre>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Profil Mahasiswa</h2>
+                    <p class="subtitle">Perbarui nama lengkap dan alamat email akademik Anda.</p>
+                    <div id="profileAlert" class="alert"></div>
+                    <form id="profileForm">
+                        <div class="form-group">
+                            <label for="profileUsername">Username</label>
+                            <input id="profileUsername" type="text" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label for="profileFullName">Nama Lengkap</label>
+                            <input id="profileFullName" name="full_name" type="text" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profileEmail">Email</label>
+                            <input id="profileEmail" name="email" type="email" required>
+                        </div>
+                        <button type="submit" class="btn-primary">Simpan Perubahan</button>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            const STORAGE_TOKEN_KEY = "delvault_token";
+            const STORAGE_PROFILE_KEY = "delvault_profile";
+            const STORAGE_DOCS_KEY = "delvault_documents";
+
+            const loginSection = document.getElementById("loginSection");
+            const dashboardSection = document.getElementById("dashboardSection");
+            const userBar = document.getElementById("userBar");
+            const headerUsername = document.getElementById("headerUsername");
+            const headerRole = document.getElementById("headerRole");
+            const logoutBtn = document.getElementById("logoutBtn");
+
+            const loginForm = document.getElementById("loginForm");
+            const loginAlert = document.getElementById("loginAlert");
+            const usernameInput = document.getElementById("usernameInput");
+            const passwordInput = document.getElementById("passwordInput");
+
+            const docList = document.getElementById("docList");
+            const docAlert = document.getElementById("docAlert");
+            const docDetailBox = document.getElementById("docDetailBox");
+            const detailTitle = document.getElementById("detailTitle");
+            const detailMeta = document.getElementById("detailMeta");
+            const detailContent = document.getElementById("detailContent");
+
+            const profileForm = document.getElementById("profileForm");
+            const profileAlert = document.getElementById("profileAlert");
+            const profileUsername = document.getElementById("profileUsername");
+            const profileFullName = document.getElementById("profileFullName");
+            const profileEmail = document.getElementById("profileEmail");
+
+            function showAlert(el, message, type) {
+                el.textContent = message;
+                el.classList.remove("alert-error", "alert-success", "show");
+                if (type === "success") {
+                    el.classList.add("alert-success");
+                } else {
+                    el.classList.add("alert-error");
+                }
+                el.classList.add("show");
+            }
+
+            function clearAlert(el) {
+                el.textContent = "";
+                el.classList.remove("show");
+            }
+
+            function getToken() {
+                return localStorage.getItem(STORAGE_TOKEN_KEY);
+            }
+
+            function setSession(token, profile, documents) {
+                localStorage.setItem(STORAGE_TOKEN_KEY, token);
+                localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(profile));
+                localStorage.setItem(STORAGE_DOCS_KEY, JSON.stringify(documents));
+            }
+
+            function clearSession() {
+                localStorage.removeItem(STORAGE_TOKEN_KEY);
+                localStorage.removeItem(STORAGE_PROFILE_KEY);
+                localStorage.removeItem(STORAGE_DOCS_KEY);
+            }
+
+            function renderProfile(profile) {
+                headerUsername.textContent = profile.full_name + " (" + profile.username + ")";
+                headerRole.textContent = profile.role;
+                profileUsername.value = profile.username || "";
+                profileFullName.value = profile.full_name || "";
+                profileEmail.value = profile.email || "";
+            }
+
+            function renderDocuments(documents) {
+                while (docList.firstChild) {
+                    docList.removeChild(docList.firstChild);
+                }
+
+                if (!Array.isArray(documents) || documents.length === 0) {
+                    const emptyItem = document.createElement("li");
+                    emptyItem.className = "doc-meta";
+                    emptyItem.textContent = "Belum ada dokumen tersedia.";
+                    docList.appendChild(emptyItem);
+                    return;
+                }
+
+                documents.forEach(function (doc) {
+                    const item = document.createElement("li");
+                    item.className = "doc-item";
+
+                    const info = document.createElement("div");
+                    const titleEl = document.createElement("div");
+                    titleEl.className = "doc-title";
+                    titleEl.textContent = doc.title;
+
+                    const metaEl = document.createElement("div");
+                    metaEl.className = "doc-meta";
+                    metaEl.textContent = "ID #" + doc.id + " | Dibuat: " + doc.created_at;
+
+                    info.appendChild(titleEl);
+                    info.appendChild(metaEl);
+
+                    const openBtn = document.createElement("button");
+                    openBtn.type = "button";
+                    openBtn.className = "btn-secondary btn-small";
+                    openBtn.textContent = "Buka Detail";
+                    openBtn.addEventListener("click", function () {
+                        openDocumentDetail(doc.id);
+                    });
+
+                    item.appendChild(info);
+                    item.appendChild(openBtn);
+                    docList.appendChild(item);
+                });
+            }
+
+            async function openDocumentDetail(docId) {
+                clearAlert(docAlert);
+                const token = getToken();
+                if (!token) {
+                    showAlert(docAlert, "Sesi tidak valid. Silakan masuk kembali.", "error");
+                    return;
+                }
+
+                try {
+                    const response = await fetch("/api/documents/" + encodeURIComponent(docId), {
+                        method: "GET",
+                        headers: {
+                            "Authorization": "Bearer " + token
+                        }
+                    });
+                    const data = await response.json();
+                    if (!response.ok) {
+                        showAlert(docAlert, data.error || "Gagal memuat detail dokumen.", "error");
+                        return;
+                    }
+
+                    const doc = data.document;
+                    detailTitle.textContent = doc.title;
+                    detailMeta.textContent = "Dokumen ID #" + doc.id + " | Owner ID: " + doc.owner_id + " | Tanggal: " + doc.created_at;
+                    detailContent.textContent = doc.content;
+                    docDetailBox.classList.add("show");
+                } catch (err) {
+                    showAlert(docAlert, "Terjadi kesalahan jaringan saat mengambil dokumen.", "error");
+                }
+            }
+
+            function showDashboard(profile, documents) {
+                loginSection.classList.add("hidden");
+                dashboardSection.classList.remove("hidden");
+                userBar.classList.remove("hidden");
+                docDetailBox.classList.remove("show");
+                renderProfile(profile);
+                renderDocuments(documents);
+            }
+
+            function showLogin() {
+                dashboardSection.classList.add("hidden");
+                userBar.classList.add("hidden");
+                loginSection.classList.remove("hidden");
+                docDetailBox.classList.remove("show");
+                clearAlert(loginAlert);
+                clearAlert(docAlert);
+                clearAlert(profileAlert);
+                loginForm.reset();
+            }
+
+            loginForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                clearAlert(loginAlert);
+
+                try {
+                    const response = await fetch("/api/login", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            username: usernameInput.value.trim(),
+                            password: passwordInput.value
+                        })
+                    });
+
+                    const data = await response.json();
+                    if (!response.ok) {
+                        showAlert(loginAlert, data.error || "Login gagal.", "error");
+                        return;
+                    }
+
+                    setSession(data.token, data.profile, data.documents);
+                    showDashboard(data.profile, data.documents);
+                } catch (err) {
+                    showAlert(loginAlert, "Tidak dapat terhubung ke server.", "error");
+                }
+            });
+
+            profileForm.addEventListener("submit", async function (event) {
+                event.preventDefault();
+                clearAlert(profileAlert);
+
+                const token = getToken();
+                if (!token) {
+                    showAlert(profileAlert, "Sesi berakhir. Silakan masuk kembali.", "error");
+                    return;
+                }
+
+                try {
+                    const response = await fetch("/api/profile", {
+                        method: "PUT",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + token
+                        },
+                        body: JSON.stringify({
+                            full_name: profileFullName.value.trim(),
+                            email: profileEmail.value.trim()
+                        })
+                    });
+
+                    const data = await response.json();
+                    if (!response.ok) {
+                        showAlert(profileAlert, data.error || "Gagal memperbarui profil.", "error");
+                        return;
+                    }
+
+                    localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(data.profile));
+                    renderProfile(data.profile);
+                    showAlert(profileAlert, "Profil berhasil diperbarui.", "success");
+                } catch (err) {
+                    showAlert(profileAlert, "Terjadi kesalahan jaringan saat memperbarui profil.", "error");
+                }
+            });
+
+            logoutBtn.addEventListener("click", function () {
+                clearSession();
+                showLogin();
+            });
+
+            function restoreSession() {
+                const token = getToken();
+                const rawProfile = localStorage.getItem(STORAGE_PROFILE_KEY);
+                const rawDocs = localStorage.getItem(STORAGE_DOCS_KEY);
+
+                if (token && rawProfile && rawDocs) {
+                    try {
+                        const profile = JSON.parse(rawProfile);
+                        const documents = JSON.parse(rawDocs);
+                        showDashboard(profile, documents);
+                        return;
+                    } catch (err) {
+                        clearSession();
+                    }
+                }
+                showLogin();
+            }
+
+            restoreSession();
+        })();
+    </script>
+</body>
+</html>
